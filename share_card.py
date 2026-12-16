@@ -6,7 +6,9 @@ A shareable PNG of your progress (owner 2026-10-09), from the Overview's
   - every milestone: your name (typed in, remembered), the rank picture,
     rank name and belt, one bar per JLPT level combining vocab + kanji +
     grammar (known / total over all three), and the 20,000-word frequency
-    bar; normal colours, no gold, no extra glow — also for the Amaterasu rank
+    bar. The pop-up can show the Nakama card's bars instead (vocab per
+    level, kanji, grammar) and leave kanji or grammar out (owner 2026-12-16);
+    normal colours, no gold, no extra glow — also for the Amaterasu rank
     below 20,000;
   - Amaterasu mode (20,000): the gold scheme with light rays, her picture
     floating in the light, Japanese text, and a message of your own (also
@@ -62,23 +64,21 @@ def gather(results: dict, info: dict, kanji_overrides=None, grammar_overrides=No
     g_sus = {k.split("\t", 1)[0] for k in (grammar_overrides.suspended if grammar_overrides else ())}
     kc = kanji_data.level_counts(results["kanji"], k_sus) if results.get("kanji") else {}
     gc = grammar_data.level_counts(results["grammar"], g_sus) if results.get("grammar") else {}
-    levels = []
+    vocab = {}
     for lvl in LEVELS:
         d = results.get(lvl, {"known_words": [], "missing_words": []})
         k = len(d["known_words"])
-        n = k + len(d["missing_words"])
-        for c in (kc, gc):
-            if lvl in c:
-                k += c[lvl][0]
-                n += c[lvl][1]
-        levels.append((lvl, k, n))
+        vocab[lvl] = (k, k + len(d["missing_words"]))
+    kanji = {lvl: tuple(c) for lvl, c in kc.items()}      # N5…N1 and "All"
+    grammar = {lvl: tuple(c) for lvl, c in gc.items()}
     freq = results.get("frequency") or {}
     tiers = dict(freq.get("tiers", []))
     top = 20_000
     fk, fn = tiers.get(top, 0), (freq.get("tier_totals") or {}).get(top, top)
     from . import card_state
     if card_state.DEBUG_FULL["on"]:          # DEBUG "Force Amaterasu": every bar full
-        levels = [(lvl, n, n) for lvl, _k, n in levels]
+        vocab, kanji, grammar = ({lvl: (n, n) for lvl, (_k, n) in d.items()}
+                                 for d in (vocab, kanji, grammar))
         fk = fn
     from . import loyalty, goal
     # Marked English loanwords counted in the rank shown (card_state schedule)
@@ -97,12 +97,31 @@ def gather(results: dict, info: dict, kanji_overrides=None, grammar_overrides=No
     except Exception:
         supporter = False
     c = _cfg()
-    return {"levels": levels, "freq": (fk, fn), "info": info,
+    return {"vocab": vocab, "kanji": kanji, "grammar": grammar, "freq": (fk, fn), "info": info,
             "date": datetime.date.today(), "loyal": loyalty.shown_months(), "sun": loyalty.shown_sun(),
             "goal": g, "loans": loans, "supporter": supporter,
             "jlpt_loans": 0 if card_state.DEBUG_FULL["on"] else card_state.jlpt_loans(results),
             # the share pop-up's checkboxes (owner 2026-10-20), remembered
-            "show_loyal": c.get("share_show_loyalty", True), "show_goal": c.get("share_show_goal", True)}
+            "show_loyal": c.get("share_show_loyalty", True), "show_goal": c.get("share_show_goal", True),
+            # bar layout (owner 2026-12-16): "combined" = one bar per level over
+            # vocab + kanji + grammar; "separate" = the Nakama card's bars
+            "layout": "separate" if c.get("share_layout") == "separate" else "combined",
+            "show_kanji": c.get("share_show_kanji", True), "show_grammar": c.get("share_show_grammar", True)}
+
+
+def combined_levels(data: dict) -> list:
+    """[(level, known, total)]: vocab plus the kanji and grammar shown."""
+    if "vocab" not in data:                  # an older data dict (dev scripts)
+        return list(data.get("levels") or [])
+    out = []
+    for lvl in LEVELS:
+        k, n = (data.get("vocab") or {}).get(lvl, (0, 0))
+        for kind in ("kanji", "grammar"):
+            c = (data.get(kind) or {}).get(lvl)
+            if c and data.get("show_" + kind, True):
+                k, n = k + c[0], n + c[1]
+        out.append((lvl, k, n))
+    return out
 
 
 # ── drawing ─────────────────────────────────────────────────────────────────
@@ -291,6 +310,15 @@ def render(data: dict, name: str, message: str = "") -> QImage:
     gold = bool(info.get("is_max_amaterasu"))
     msg = (message or "").strip() if gold else ""
     H = 675           # the message fits in the space under the bars (owner: less dead space)
+    msg_y = 540
+    rows = None
+    if data.get("layout") == "separate":
+        rows, bottom = _separate_rows(data, gold)
+        if data.get("goal") and data.get("show_goal", True):
+            bottom += 34
+        msg_y = max(msg_y, bottom + 12)
+        # room for the footer under the bars, and in gold mode for the message
+        H = max(H, msg_y + 87 + 48 if gold else bottom + 48)
     img = QImage(W, H, QImage.Format.Format_ARGB32_Premultiplied)
     p = QPainter(img)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -310,14 +338,14 @@ def render(data: dict, name: str, message: str = "") -> QImage:
         p.drawText(QRectF(50, y + (28 if loans else 4), 400, 22), Qt.AlignmentFlag.AlignCenter,
                    _supporter_line(gold))
     x1 = W - 60
-    _draw_right(p, data, name, gold, x1)
+    _draw_right(p, data, name, gold, x1, rows)
     # ── message (Amaterasu mode only) ──
     if msg:
         # just under the rank text (ends ≈ y 525) and the frequency bar (≈ 485),
         # above the footer
         p.setFont(_font(17, serif=True))
         p.setPen(QColor(GOLD_DARK))
-        p.drawText(QRectF(80, 540, W - 160, H - 540 - 48),
+        p.drawText(QRectF(80, msg_y, W - 160, H - msg_y - 48),
                    Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, msg)
     if data.get("show_loyal", True):
         _draw_loyalty(p, data.get("loyal"), gold, H, data.get("sun"))
@@ -486,8 +514,75 @@ def _draw_footer(p: QPainter, gold: bool, H: int):
                "Kotodama 言霊 · JLPT progress for Anki")
 
 
-def _draw_right(p: QPainter, data: dict, name: str, gold: bool, x1: float):
-    """The share image's right column: name, date, bars."""
+KANJI_FG, GRAMMAR_FG = "#4fc3a1", "#a493f0"    # as on the Nakama card
+
+
+def _combined_heading(data: dict, gold: bool) -> str:
+    kanji = bool(data.get("kanji")) and data.get("show_kanji", True)
+    grammar = bool(data.get("grammar")) and data.get("show_grammar", True)
+    if gold:
+        parts = ["語彙"] + (["漢字"] if kanji else []) + (["文法"] if grammar else [])
+        return "JLPT · " + "・".join(parts) if len(parts) > 1 else "JLPT 語彙"
+    parts = ["vocab"] + (["kanji"] if kanji else []) + (["grammar"] if grammar else [])
+    return "JLPT · " + " + ".join(parts) if len(parts) > 1 else "JLPT vocabulary"
+
+
+def _separate_rows(data: dict, gold: bool):
+    """The Nakama card's bars for the share image: JLPT vocabulary N5–N1,
+    the top 20,000, JLPT kanji and JLPT grammar (each if shown). Returns
+    ([(section or None, label, known, total, colour, y, is_freq)], bottom y)."""
+    rows, by = [], 154          # first bar at 188, as in the combined layout
+    vocab = data.get("vocab") or {}
+
+    def add(section, label, pair, col, is_freq=False):
+        nonlocal by
+        if section:
+            by += 34
+        rows.append((section, label, pair[0], pair[1], col, by, is_freq))
+        by += 40 + (16 if is_freq else 0)        # the "near-native" marker under the frequency bar
+    for i, lvl in enumerate(LEVELS):
+        add(None if i else (("JLPT 語彙" if gold else "JLPT vocabulary")
+                            + _jlpt_loans_text(int(data.get("jlpt_loans") or 0), gold)),
+            lvl, vocab.get(lvl, (0, 0)), LEVEL_FG[lvl])
+    add("頻度 · 書き言葉の最頻出 20,000 語" if gold else "Frequency · the 20,000 most common written words",
+        "上位2万語" if gold else "Top 20k", data["freq"], FREQ_FG, True)
+    for kind, en, ja, short_en, short_ja, col in (
+            ("kanji", "JLPT kanji", "JLPT 漢字", "Kanji", "漢字", KANJI_FG),
+            ("grammar", "JLPT grammar", "JLPT 文法", "Grammar", "文法", GRAMMAR_FG)):
+        pr = (data.get(kind) or {}).get("All")
+        if pr and pr[1] and data.get("show_" + kind, True):
+            add(ja if gold else en, short_ja if gold else short_en, pr, col)
+    return rows, by - 12
+
+
+def _freq_marker(p: QPainter, gold: bool, x0: float, x1: float, by: float):
+    """The "near-native vocabulary" arrow under the frequency bar at by."""
+    goal_c = QColor(GOLD_DARK if gold else FREQ_FG)
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(goal_c)
+    tip = QPointF(x1 - 12, by + 33)
+    p.drawPolygon(QPolygonF([tip, tip + QPointF(-5, 7), tip + QPointF(5, 7)]))
+    p.setFont(_font(11, italic=True))
+    p.setPen(goal_c)
+    p.drawText(QRectF(x0, by + 33, x1 - x0 - 24, 18),
+               Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+               "ネイティブ級の語彙" if gold else "near-native vocabulary")
+
+
+def _draw_goal(p: QPainter, data: dict, gold: bool, x1: float, y: float):
+    """JLPT goal (goal.py): "Aiming for JLPT N3 · December 2026", under the bars."""
+    g = data.get("goal")
+    if g and data.get("show_goal", True):
+        from . import goal
+        p.setFont(_font(13, bold=True))
+        p.setPen(QColor(GOLD_DARK if gold else LEVEL_FG[g["level"]]))
+        p.drawText(QRectF(510, y, x1 - 510, 24), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                   goal.aiming_line(g, ja=gold))
+
+
+def _draw_right(p: QPainter, data: dict, name: str, gold: bool, x1: float, rows=None):
+    """The share image's right column: name, date, bars (rows: the
+    separate layout's, from _separate_rows)."""
     x0 = 660
     p.setFont(_font(32, bold=True))
     p.setPen(QColor(GOLD_DARK if gold else "#ffffff"))
@@ -500,12 +595,23 @@ def _draw_right(p: QPainter, data: dict, name: str, gold: bool, x1: float):
     p.drawText(QRectF(510, 108, x1 - 510, 24), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
                f"JLPT 進捗 · {d.year}年{d.month}月{d.day}日" if gold
                else f"JLPT progress · {d.strftime('%B %d, %Y').replace(' 0', ' ')}")
+    if rows is not None:
+        for section, label, k, n, col, y, is_freq in rows:
+            if section:
+                p.setFont(_font(12, bold=True))
+                p.setPen(QColor(GOLD_DARK if gold else "#9a9a9a"))
+                p.drawText(QRectF(510, y - 28, x1 - 510, 22),
+                           Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, section)
+            _bar(p, QRectF(x0, y, x1 - x0, 28), k, n, col, gold, label)
+            if is_freq:
+                _freq_marker(p, gold, x0, x1, y - 2)
+        _draw_goal(p, data, gold, x1, rows[-1][5] + 36)
+        return
     p.setFont(_font(12, bold=True))
     p.drawText(QRectF(510, 156, x1 - 510, 22), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-               ("JLPT · 語彙・漢字・文法" if gold else "JLPT · vocab + kanji + grammar")
-               + _jlpt_loans_text(int(data.get("jlpt_loans") or 0), gold))
+               _combined_heading(data, gold) + _jlpt_loans_text(int(data.get("jlpt_loans") or 0), gold))
     by = 188
-    for lvl, k, n in data["levels"]:
+    for lvl, k, n in combined_levels(data):
         _bar(p, QRectF(x0, by, x1 - x0, 30), k, n, LEVEL_FG[lvl], gold, lvl)
         by += 44
     by += 14
@@ -520,24 +626,8 @@ def _draw_right(p: QPainter, data: dict, name: str, gold: bool, x1: float):
     # the goal, so a half-full bar doesn't read as "Near Native" achieved
     # (owner 2026-10-10).
     _bar(p, QRectF(x0, by, x1 - x0, 30), fk, fn, FREQ_FG, gold, "上位2万語" if gold else "Top 20k")
-    goal_c = QColor(GOLD_DARK if gold else FREQ_FG)
-    p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(goal_c)
-    tip = QPointF(x1 - 12, by + 33)
-    p.drawPolygon(QPolygonF([tip, tip + QPointF(-5, 7), tip + QPointF(5, 7)]))
-    p.setFont(_font(11, italic=True))
-    p.setPen(goal_c)
-    p.drawText(QRectF(x0, by + 33, x1 - x0 - 24, 18),
-               Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
-               "ネイティブ級の語彙" if gold else "near-native vocabulary")
-    # JLPT goal (goal.py): "Aiming for JLPT N3 · December 2026", under the bars
-    g = data.get("goal")
-    if g and data.get("show_goal", True):
-        from . import goal
-        p.setFont(_font(13, bold=True))
-        p.setPen(QColor(GOLD_DARK if gold else LEVEL_FG[g["level"]]))
-        p.drawText(QRectF(510, by + 58, x1 - 510, 24), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                   goal.aiming_line(g, ja=gold))
+    _freq_marker(p, gold, x0, x1, by)
+    _draw_goal(p, data, gold, x1, by + 58)
 
 
 # ── Nakama profile card ─────────────────────────────────────────────────────
@@ -721,6 +811,25 @@ class ShareDialog(QDialog):
         if self._show_loyal or self._show_goal:
             v.addLayout(opts)
 
+        # Bar layout and which parts to show (owner 2026-12-16); remembered.
+        bars = QHBoxLayout()
+        bars.addWidget(QLabel("Bars:"))
+        self._layout = QComboBox()
+        self._layout.addItem("One bar per level", "combined")
+        self._layout.addItem("Separate kanji and grammar bars", "separate")
+        self._layout.setCurrentIndex(1 if data.get("layout") == "separate" else 0)
+        self._layout.currentIndexChanged.connect(
+            lambda _i: self._toggle("layout", self._layout.currentData()))
+        bars.addWidget(self._layout)
+        for key, text in (("show_kanji", "Kanji"), ("show_grammar", "Grammar")):
+            if (data.get(key[5:]) or {}).get("All"):
+                box = QCheckBox(text)
+                box.setChecked(bool(data.get(key, True)))
+                box.toggled.connect(lambda on, k=key: self._toggle(k, on))
+                bars.addWidget(box)
+        bars.addStretch()
+        v.addLayout(bars)
+
         self._msg = None
         if self._gold:
             v.addWidget(QLabel("Message (shown on the image and engraved on the Overview):"))
@@ -732,6 +841,9 @@ class ShareDialog(QDialog):
         self._preview = QLabel()
         self._preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._preview.setMinimumHeight(360)
+        # the space left in the window, not the picture's size (the picture is
+        # scaled to fit it, so a taller image never spills over the controls)
+        self._preview.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
         v.addWidget(self._preview, 1)
 
         btns = QHBoxLayout()
@@ -773,14 +885,19 @@ class ShareDialog(QDialog):
 
     def _render(self):
         self._img = render(self._data, self._name.text(), self._message())
-        pm = QPixmap.fromImage(self._img).scaledToWidth(
-            min(720, self.width() - 40), Qt.TransformationMode.SmoothTransformation)
+        # fit width and height: the separate layout's image can be taller
+        pm = QPixmap.fromImage(self._img).scaled(
+            min(720, self.width() - 40), max(360, self._preview.height() - 4),
+            Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         self._preview.setPixmap(pm)
 
     def _remember(self):
         kv = {"share_name": self._name.text().strip(),
               "share_show_loyalty": bool(self._data.get("show_loyal", True)),
-              "share_show_goal": bool(self._data.get("show_goal", True))}
+              "share_show_goal": bool(self._data.get("show_goal", True)),
+              "share_layout": self._data.get("layout") or "combined",
+              "share_show_kanji": bool(self._data.get("show_kanji", True)),
+              "share_show_grammar": bool(self._data.get("show_grammar", True))}
         if self._msg is not None:
             kv["share_message"] = self._message().strip()
         _save_cfg(**kv)
@@ -803,6 +920,11 @@ class ShareDialog(QDialog):
         self._remember()
         from aqt.utils import tooltip
         tooltip("画像をコピーしました" if self._gold else "Image copied", parent=self)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        if getattr(self, "_timer", None) is not None:
+            self._timer.start()      # re-fit the preview
 
     def done(self, r):
         self._remember()

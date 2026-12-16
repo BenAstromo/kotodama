@@ -2,18 +2,15 @@
 
 **See how much Japanese your Anki deck really covers.**
 
-Kotodama reads the deck you already have and shows your progress through every JLPT level, N5 to N1, in **vocabulary, kanji and grammar**. It also finds the grammar in your cards' example sentences, so mined sentence cards count too. You don't need a separate grammar deck.
+Kotodama reads the deck you already have and shows your progress through every JLPT level, N5 to N1, in **vocabulary, kanji and grammar**. It also finds the grammar in your cards' example sentences, so mined sentence cards count too. You don't need a separate grammar deck. You can also pick the words you want to learn next and follow them on a bar of their own.
 
-Free, works offline, nothing to install besides the add-on. Version 3.1.0.
+Free, works offline, nothing to install besides the add-on. Version 3.1.1.
 
 ![JLPT vocabulary bars](docs/screenshots/vocabulary.png)
 
 ---
 
 ## What it does
-
-### Your own word list
-Click **+ Word list** beside JLPT Goal to choose what to learn next. Search the JLPT lists and the top 20,000 words, filter to unknown words, or paste a list and review the matches. Choose your bar and glow colors. Click the saved bar to see or copy the words you still need. The bar tracks the words you selected and leaves your cards and study order unchanged.
 
 ### JLPT vocabulary, N5 → N1
 One glowing bar per level, about 7,850 words in all, plus an All Levels bar and your gains today, this week and this month. Click a bar to open that level's **word grid**: every word as a tile, known words lit in the level's colour (brighter as the card matures), missing words dark. Hover a tile for its meaning, click a missing word to copy it, Shift+click to look it up on Jisho.
@@ -55,6 +52,9 @@ Pick your level and test date. Kotodama works out how many words, kanji and gram
 
 ![JLPT Goal](docs/screenshots/goal.png)
 
+### Your own word list
+Click **+ Word list** beside JLPT Goal and choose words from any JLPT level or the top 20,000. Search by spelling or reading, show only unknown words, or paste a list and review it: what matched, what's already chosen, which words need a reading picked and which aren't on the lists. Pick the bar and glow colours. The bar counts your existing cards the same way the other bars do; click it to see or copy the words still to learn. It leaves your cards and study order unchanged, and until you set it up it's just the small button.
+
 ### Text Check
 Paste any Japanese text (an article, a chapter, subtitles) or open a .txt / .srt / .vtt / .ass file. Kotodama shows what share of its words you already know, with a verdict from "comfortable" to "hard", the kanji and grammar points it uses, and the unknown words worth learning first.
 
@@ -76,7 +76,7 @@ Swap friend codes and see your friends' rank and bars next to yours, updated whe
 ![Nakama](docs/screenshots/nakama.png)
 
 ### On Anki's main screen
-A small widget next to your deck list shows your N5–N1 bars, today's goal and your rank. Click it to open Kotodama. Next to your rank, **Share image…** makes a picture of your rank and bars to post.
+A small widget next to your deck list shows your N5–N1 bars, today's goal and your rank. Click it to open Kotodama. Next to your rank, **Share image…** makes a picture of your rank and bars to post: one bar per level, or separate kanji and grammar bars like your Nakama card, with either left out if you like.
 
 ![Main screen widget](docs/screenshots/main-screen.png)
 

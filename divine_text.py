@@ -39,6 +39,9 @@ EXACT = {
     "No history yet: the review fills in as you study.": "まだ履歴がありません。学習するにつれて振り返りが埋まります。",
     "Test date:": "試験日：", "Remove goal": "目標を削除",
     "Show time with Kotodama": "言霊と過ごした時間を表示", "Show JLPT goal": "JLPT目標を表示",
+    # share image bar layout (share_card.py, owner 2026-12-16)
+    "Bars:": "バー：", "One bar per level": "レベルごとに1本",
+    "Separate kanji and grammar bars": "漢字と文法を別のバーに",
     "Which words count: first every word on the JLPT lists up to your level. The lists fall a little short of what each level needs, so a top-up adds the most common words from the harder levels, up to your level's size (N5 800, N4 1,500, N3 3,900, N2 6,000 words). Real tests use some of these words too. Kanji and grammar use the JLPT lists.":
         "数える単語：まず、あなたのレベルまでのJLPTリストのすべての単語。リストは各レベルに必要な語数より少し少ないので、上のレベルの頻出語で補い、レベルの語数（N5 800、N4 1,500、N3 3,900、N2 6,000語）まで増やします。実際の試験にもこうした単語が出ます。漢字と文法はJLPTリストを使います。",
     "Which words count: first every word on the JLPT lists up to N1. N1 has no harder level, so the top-up adds the most common words of written Japanese that aren't on the lists, up to 13,800 words in all (about three-quarters of the high estimate of 18,000 words for N1).":

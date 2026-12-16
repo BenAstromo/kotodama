@@ -14,9 +14,11 @@ marked on every bar.
   - What is sent: your name and the snapshot below — numbers only, no
     cards, words or deck names.
   - Updates: your snapshot is refreshed after every count (the add-on
-    window and the deck-list widget) and uploaded after Anki syncs, or when
-    the Nakama tab opens, only if it changed. Friends' cards are fetched
-    when the tab opens.
+    window and the deck-list widget) and uploaded after every Anki sync and
+    when the Nakama tab opens or refreshes, changed or not, so the card's
+    "synced" time is the last check-in (owner 2026-12-16; the server allows
+    one upload a minute). Other uploads (a new name) go only if something
+    changed. Friends' cards are fetched when the tab opens.
   - Supporters (2026-10-27): a Ko-fi tip with your friend code in its
     message marks your profile on the server (the date only; server POST
     /kofi). Your card and share image then say "♥ Supported Kotodama",
@@ -514,9 +516,10 @@ def join(name: str, done):
     _in_background(work, finished)
 
 
-def upload_if_changed(done=None):
+def upload_if_changed(done=None, check_in=False):
     """Send your snapshot if it (or your name) changed since the last
-    upload. done(sent, error) is optional."""
+    upload; with check_in, send it anyway, so the server stamps a fresh
+    "synced" time. done(sent, error) is optional."""
     s = state()
     if not joined() or not s.get("mine"):
         if done:
@@ -525,7 +528,7 @@ def upload_if_changed(done=None):
     name = s.get("name") or "Nakama"
     snap = s["mine"]
     sig = _signature(name, snap)
-    if sig == s.get("sent"):
+    if sig == s.get("sent") and not check_in:
         if done:
             done(False, None)
         return
@@ -658,7 +661,7 @@ def synced_text(updated) -> str:
 def _on_sync_did_finish(*_args):
     if _state is not None:
         adopt_collection()      # a new computer: the membership arrives with the first sync
-    upload_if_changed()
+    upload_if_changed(check_in=True)
 
 
 def setup():

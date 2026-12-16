@@ -456,7 +456,7 @@ class NakamaTab(QWidget):
             self.refresh(force=True)
 
     def refresh(self, force: bool = False):
-        """Send your card if it changed, then fetch everyone's."""
+        """Send your card (changed or not: a check-in), then fetch everyone's."""
         if not nakama.joined() or self._busy:
             return
         if not force and time.time() - self._last_fetch < REFETCH_AFTER:
@@ -477,7 +477,7 @@ class NakamaTab(QWidget):
             if error:
                 self._set_status(error, error=True)
             nakama.fetch_friends(fetched)
-        nakama.upload_if_changed(sent)
+        nakama.upload_if_changed(sent, check_in=True)
 
     def _join(self):
         name = self._name.text().strip()

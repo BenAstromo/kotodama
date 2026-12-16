@@ -110,71 +110,77 @@ What `user_files/` holds, for reference: `history.json` (daily progress snapshot
 
 ---
 
-## 6. AnkiWeb page draft (rewritten 2026-11-01 from the new README)
+## 6. AnkiWeb page draft (live text, 3.1.1, 2026-12-16)
 
 Same text as the README, shortened to what AnkiWeb allows (`<b>`, `<i>`, `<a>`, `<img>`, line breaks). The images load from the GitHub repo, so they only show once the repo is **public**. Fill in the AnkiWeb code in the README after uploading.
 
 ```html
-<b>Kotodama 言霊: see how much Japanese your Anki deck really covers.</b>
+<b>Kotodama 言霊: see how much Japanese your Anki deck really covers.</b><br>
 
 Kotodama reads the deck you already have and shows your progress through every JLPT level, N5 to N1, in <b>vocabulary, kanji and grammar</b>. It finds the grammar in your cards' example sentences, so mined sentence cards count too. You don't need a separate grammar deck. Free, offline.
 
+<b>New in 3.1</b><br>
+Your own word list: pick the words you want to learn next and follow them on a bar of their own (more under <i>Your own word list</i> below). The share image can now show kanji and grammar as separate bars, and Nakama's "synced" time updates on every sync.
+
 <img src="https://raw.githubusercontent.com/BenAstromo/kotodama/main/docs/screenshots/vocabulary.png">
 
-<b>JLPT vocabulary, N5 → N1</b>
+<b>JLPT vocabulary, N5 → N1</b><br>
 One bar per level, about 7,850 words. Click a bar for a grid of every word: known words lit up, missing ones dark. Hover for the meaning, click to copy, Shift+click for Jisho.
 
 <img src="https://raw.githubusercontent.com/BenAstromo/kotodama/main/docs/screenshots/word-grid-n4.webp">
 
-<b>Kanji and grammar, from your own cards</b>
+<b>Kanji and grammar, from your own cards</b><br>
 All 2,383 JLPT kanji, coloured by how well you know each one. A built-in parser finds the 526 JLPT grammar points in your example sentences, conjugated forms included. Anything it misses can be marked found in one click.
 
 <img src="https://raw.githubusercontent.com/BenAstromo/kotodama/main/docs/screenshots/kanji-grammar.png">
 <img src="https://raw.githubusercontent.com/BenAstromo/kotodama/main/docs/screenshots/grammar-grid.png">
 <img src="https://raw.githubusercontent.com/BenAstromo/kotodama/main/docs/screenshots/kanji-grid.png">
 
-<b>Kotodama Japanese Rank</b>
+<b>Kotodama Japanese Rank</b><br>
 Every card you've studied counts toward 20,000 words, the vocabulary of native-like fluency. Ten ranks from Gaijin (外人) up, eight belts each. The top rank stays secret until you reach it.
 
 <img src="https://raw.githubusercontent.com/BenAstromo/kotodama/main/docs/screenshots/rank.webp">
 
-<b>Frequency Check</b>
+<b>Frequency Check</b><br>
 Compares your deck with the 20,000 most common words of written Japanese: what share of everyday text and speech you can follow, and the most common words you're missing.
 
 <img src="https://raw.githubusercontent.com/BenAstromo/kotodama/main/docs/screenshots/frequency.png">
 
-<b>JLPT Goal</b>
+<b>JLPT Goal</b><br>
 Pick your level and test date, and Kotodama works out how much to learn each day to be ready two weeks early. No streaks, nothing lost for a missed day.
 
 <img src="https://raw.githubusercontent.com/BenAstromo/kotodama/main/docs/screenshots/goal.png">
 
-<b>Text Check</b>
+<b>Your own word list</b><br>
+Choose words from any JLPT level or the 20,000 most common words and follow them on a bar of their own. Search by spelling or reading, show only the words you don't know yet, or paste a list and see which words matched, which you already chose, which need a reading picked and which aren't on the lists. Pick the bar and glow colours. The bar counts the cards already in your deck, the same way the other bars do; click it to see or copy the words still to learn. Until you set it up, it's just a small "+ Word list" button beside JLPT Goal.
+
+<b>Text Check</b><br>
 Paste any Japanese text or open subtitles: see what share of its words you know, its kanji and grammar, and which words to learn first.
 
 <img src="https://raw.githubusercontent.com/BenAstromo/kotodama/main/docs/screenshots/text-check.png">
 
-<b>History</b>
+<b>History</b><br>
 Your progress over time, rebuilt from your review history.
 
 <img src="https://raw.githubusercontent.com/BenAstromo/kotodama/main/docs/screenshots/history.png">
 
-<b>Nakama 仲間</b>
+<b>Nakama 仲間</b><br>
 Swap friend codes and see your friends' bars next to yours. Friends only: no search, no public list. Optional.
 
 <img src="https://raw.githubusercontent.com/BenAstromo/kotodama/main/docs/screenshots/nakama.png">
 
-<b>Main screen widget and share image</b>
-Your bars, today's goal and your rank next to the deck list, and a picture of your progress to post.
+<b>Main screen widget and share image</b><br>
+Your bars, today's goal and your rank next to the deck list, and a picture of your progress to post, with one bar per level or separate kanji and grammar bars.
 
 <img src="https://raw.githubusercontent.com/BenAstromo/kotodama/main/docs/screenshots/main-screen.png">
 
-<b>Setup</b>
+<b>Setup</b><br>
 Kotodama menu → Settings: pick your deck and the field with the Japanese word (optionally the reading and example sentence). That's it.
 
-<b>Privacy</b>
+<b>Privacy</b><br>
 Works offline. Only if you join Nakama are your name and card numbers sent (rank, bars, words marked found, time with Kotodama and, if you choose, your JLPT goal; never your cards, words or deck names), and only friends with your code can see them. Leaving removes them from the server. Your friend code and friends list also follow your AnkiWeb sync.
 
-<b>Free</b>
+<b>Free</b><br>
 Kotodama is free, and nothing is unlocked by money. If it helps you: <a href="https://ko-fi.com/benastromo">♥ Support on Ko-fi</a>.
 
 Ideas and the full guide: <a href="https://github.com/BenAstromo/kotodama">GitHub</a>
