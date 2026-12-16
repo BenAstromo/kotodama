@@ -4,13 +4,16 @@
 
 Kotodama reads the deck you already have and shows your progress through every JLPT level, N5 to N1, in **vocabulary, kanji and grammar**. It also finds the grammar in your cards' example sentences, so mined sentence cards count too. You don't need a separate grammar deck.
 
-Free, works offline, nothing to install besides the add-on. Version 3.0.1.
+Free, works offline, nothing to install besides the add-on. Version 3.1.0.
 
 ![JLPT vocabulary bars](docs/screenshots/vocabulary.png)
 
 ---
 
 ## What it does
+
+### Your own word list
+Click **+ Word list** beside JLPT Goal to choose what to learn next. Search the JLPT lists and the top 20,000 words, filter to unknown words, or paste a list and review the matches. Choose your bar and glow colors. Click the saved bar to see or copy the words you still need. The bar tracks the words you selected and leaves your cards and study order unchanged.
 
 ### JLPT vocabulary, N5 → N1
 One glowing bar per level, about 7,850 words in all, plus an All Levels bar and your gains today, this week and this month. Click a bar to open that level's **word grid**: every word as a tile, known words lit in the level's colour (brighter as the card matures), missing words dark. Hover a tile for its meaning, click a missing word to copy it, Shift+click to look it up on Jisho.

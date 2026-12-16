@@ -2364,7 +2364,7 @@ class LevelBar(QWidget):
     def __init__(self, level: str, known: int, total: int,
                  force_max_gold: bool = False, parent=None,
                  colors: tuple = None, clickable: bool = True,
-                 compact: bool = False):
+                 compact: bool = False, glow: str = None, preview: bool = False):
         super().__init__(parent)
         # compact: the smaller, deemphasised bars of the Kanji & Grammar tab.
         self._pad, self._bar_h, self._radius, self._font_pt, self._glow_k = (
@@ -2382,18 +2382,22 @@ class LevelBar(QWidget):
             self._fg, self._bg = "#ffffff", "#c8c8c8"
         else:
             self._fg, self._bg = LEVEL_FG[level], LEVEL_BG[level]
-        self._glow = "#ff1744" if level == "All" and not colors else self._fg
+        self._glow = glow or ("#ff1744" if level == "All" and not colors else self._fg)
         # Black Belt Amaterasu (20,000 cards) global override: every bar
         # in the add-on except the belt bar itself turns bright gold.
         self._force_max_gold = force_max_gold
         self._clickable = clickable
+        self._preview = preview
         self._ghost = None          # set_ghost: a second count, pale, behind the fill
         self.setFixedHeight(36 if compact else 72)
         self.setMinimumWidth(200)
         if clickable:
             self.setCursor(Qt.CursorShape.PointingHandCursor)
             self.setToolTip(f"Click to open {level} word grid")
-        _neon_register(self)
+        if not preview:
+            _neon_register(self)
+        else:
+            self._neon_state = "lit"
 
     def set_ghost(self, count):
         """A pale fill up to `count` behind the bar's own fill, ending in a
@@ -2603,6 +2607,9 @@ class LevelBar(QWidget):
                     )
                 p.setPen(Qt.PenStyle.NoPen)
 
+        if self._preview:
+            p.end()
+            return
         p.setOpacity(NEON_OFF_TEXT + (1 - NEON_OFF_TEXT) * light)
         # ── 4. text ───────────────────────────────────────────────────────────
         font = QFont()
@@ -7173,7 +7180,9 @@ class OverviewTab(QWidget):
 
         # ── JLPT goal (goal.py, owner 2026-10-20): per-day numbers to the test
         from .goal_view import add_goal_card
-        add_goal_card(page, self)
+        from .focus_view import add_focus
+        goal_header = add_goal_card(page, self)
+        add_focus(page, goal_header, self, force_max_gold)
 
         # ── Vocabulary Rank System ──────────────────────────────────────
         outer = _section_card(page)

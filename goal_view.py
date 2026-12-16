@@ -39,11 +39,16 @@ def _label(text: str, css: str = BODY_CSS) -> QLabel:
     return lbl
 
 
-def add_goal_card(page: QVBoxLayout, tab) -> None:
+def add_goal_card(page: QVBoxLayout, tab) -> QHBoxLayout:
+    header = QHBoxLayout()
+    _build_goal_card(page, tab, header)
+    return header
+
+
+def _build_goal_card(page, tab, head):
     """The goal card (tab = the OverviewTab, which rebuilds on a change)."""
     from .progress_dialog import _section_card
     outer = _section_card(page)
-    head = QHBoxLayout()
     title = QLabel("<b>JLPT Goal</b>")
     from .theme import SECTION_CSS
     title.setStyleSheet(SECTION_CSS)
